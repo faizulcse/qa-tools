@@ -1,0 +1,17 @@
+{
+  "description": "qa-annotate: after a failed qa_record.py check with a screenshot, remind Claude to mark it while the page is open.",
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PLUGIN_ROOT}/hooks/remind_mark.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

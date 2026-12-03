@@ -1,8 +1,11 @@
 # qa-annotate: Plan
 
 Status: **plugin built as qa-annotate 0.1.0** (not released yet). The
-integration changes in qa-agent and qa-loop (step 6 of the build order) are
-not done. Differences from the plan found while building:
+integration with qa-agent (step 6 of the build order) is done after 0.1.0:
+qa-test-ui, qa-bug and qa-report use qa-annotate when it's installed,
+`build_report.py` embeds marked copies, and a qa-annotate hook reminds
+Claude to mark each failed check. The qa-loop part (`qa_results.py`) is not
+done. Differences from the plan found while building:
 
 - playwright-cli blocks `file://` pages, so `draw` serves the overlay page from
   a temporary `127.0.0.1` server (stdlib `http.server`) instead.

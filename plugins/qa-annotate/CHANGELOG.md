@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Marks failures without being asked.** A `PostToolUse` hook
+  (`hooks/remind_mark.py`) fires after a failed `qa_record.py check` (or
+  `step`) with a screenshot, including the `$R check …` form qa-test-ui uses,
+  and tells Claude to mark it with qa-mark while the page is still open. It
+  only adds context. `QA_ANNOTATE_AUTO=0` turns it off.
 - **Numbered labels read "1. reason".** The number in a box or arrow label
   is followed by a dot (it showed as "1 reason"); an arrow without a label
   shows "1.".

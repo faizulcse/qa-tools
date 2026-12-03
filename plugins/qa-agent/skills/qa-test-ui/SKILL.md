@@ -239,15 +239,17 @@ $R step TC-07 "Open the checkout page" \
 $R step TC-07 "Enter OLD2019 in Discount code and click Apply"
 
 # capture the failure state before touching anything else: snapshot first,
-# then highlight the offending element so the screenshot points at what is
-# wrong instead of leaving the reader to find it
+# then point the screenshot at what is wrong (see "Marking the failure" below)
 playwright-cli -s=qa snapshot   --filename=$OUT/02-applied.snapshot.md
-playwright-cli -s=qa highlight e3
+playwright-cli -s=qa highlight e3          # only without qa-annotate
 playwright-cli -s=qa screenshot --filename=$OUT/02-applied.png
 
 $R check TC-07 'Inline error reads "This code has expired"' \
     --fail --actual 'Green "Discount applied" shown; total changed to $96.00' \
     --screenshot $OUT/02-applied.png --snapshot $OUT/02-applied.snapshot.md
+
+# with qa-annotate installed: mark the failure now, while the page is open
+# (qa-mark skill: from-record, locate e3, redact, draw -> 02-applied.marked.png)
 
 playwright-cli -s=qa console  > $OUT/console.txt
 playwright-cli -s=qa requests > $OUT/requests.txt
@@ -255,6 +257,26 @@ $R evidence TC-07 --console $OUT/console.txt --requests $OUT/requests.txt
 
 $R finish TC-07
 ```
+
+### Marking the failure
+
+When the **qa-annotate** plugin is installed (its `qa-mark` skill is
+available), every failed check that has a screenshot gets a marked copy
+**right after the `check --fail`, before the page changes**: that is the only
+moment the failing element's exact position can be read from the page.
+
+- Don't use `highlight` then: take the screenshot of the plain failure state
+  and let qa-mark draw the box, the numbered reason, the Expected / Actual
+  banner and the blur over personal data in `02-applied.marked.png`.
+- Follow the `qa-mark` skill: `from-record` the case, `locate` the failing
+  element by the ref from this step's snapshot, `redact`, `draw`, then look at
+  the marked copy. The original screenshot stays as it is.
+- qa-annotate also reminds you through a hook after each failed check.
+- If the page already moved on, carry on testing and note the screenshot for
+  `qa-mark-run` (marked by eye later).
+
+Without qa-annotate, `highlight` the offending element before the screenshot
+so it still points at what is wrong.
 
 `step` is an action you performed. `check` is an assertion, and its label must
 be the expected result copied verbatim from the test case - that text becomes

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- **Marked screenshots from qa-annotate.** When the qa-annotate plugin is
+  installed, `qa-test-ui` marks each failed check's screenshot right after
+  the check (instead of `highlight`), `qa-bug` attaches the marked copy, and
+  `qa-report` marks the run before building the report. Without qa-annotate
+  nothing changes.
+- **`build_report.py` embeds `<name>.marked.png`** in place of a screenshot
+  when a marked copy exists next to it, captioned "(marked)".
+
 ## 0.7.0
 
 - **Sprint ticket review.** New `qa-sprint` skill and

@@ -30,6 +30,20 @@ Restart Claude Code so the skills load. playwright-cli must be set up
 | `qa-mark` | "mark the failure on the screenshot", "highlight where it's wrong", "blur the email in this shot" | Marks one screenshot: exact box from the open page, or by eye (dashed) from an old screenshot |
 | `qa-mark-run` | "mark all the failures for PROJ-12", "which failure screenshots aren't marked yet" | Specs for every failing check / item with a screenshot, draws them, marks the rest, reports what's left |
 
+## Automatic marking during test runs
+
+You don't have to ask for it. Two things make Claude mark failures on its own:
+
+- **A hook** (`hooks/remind_mark.py`, `PostToolUse` on Bash): after a
+  `qa_record.py check … --fail --screenshot X` prints `[FAIL]`, it tells Claude
+  to mark `X` with qa-mark right away, while the page is still open and the
+  exact position can be read. It adds a reminder only and never blocks.
+  Set `QA_ANNOTATE_AUTO=0` to turn it off.
+- **qa-agent's skills** know about qa-annotate when it's installed:
+  `qa-test-ui` marks each failure instead of using `highlight`, `qa-bug`
+  attaches the marked copy, and `qa-report` marks the run first and its HTML
+  report embeds `<name>.marked.png` wherever one exists.
+
 ## How to use it
 
 ### During a test run (best: exact positions)
@@ -114,6 +128,7 @@ adds the scroll for full-page screenshots. Marks from `add` are image pixels.
 | Variable | Default | Purpose |
 | --- | --- | --- |
 | `QA_MARK_SESSION` | `qa-mark` | playwright-cli session used for drawing (separate from your test session) |
+| `QA_ANNOTATE_AUTO` | `1` | `0` turns off the reminder hook after failed checks |
 | `QA_OUT_DIR` | `./qa-results` | Where `from-record CASE-ID` looks for case folders (same as qa-agent) |
 
 ## Safety

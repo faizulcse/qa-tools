@@ -346,10 +346,14 @@ def render_case_html(r: dict, embed: bool) -> str:
     if shots:
         parts.append('<h3>Screenshots</h3><div class="shots">')
         for p in shots:
-            src = data_uri(p) if embed else p.as_posix()
+            # prefer the qa-annotate marked copy (<name>.marked.png) when there is one
+            marked = p.with_name(p.stem + ".marked.png")
+            show = marked if marked.exists() and not p.name.endswith(".marked.png") else p
+            src = data_uri(show) if embed else show.as_posix()
             if src:
+                cap = f"{p.name} (marked)" if show is marked else p.name
                 parts.append(f'<figure class="shot"><img src="{src}" alt="{html.escape(p.stem)}">'
-                             f'<figcaption class="cap">{html.escape(p.name)}</figcaption></figure>')
+                             f'<figcaption class="cap">{html.escape(cap)}</figcaption></figure>')
         parts.append("</div>")
 
     parts.append("</details>")

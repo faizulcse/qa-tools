@@ -107,7 +107,11 @@ python3 "${CLAUDE_PLUGIN_ROOT}/scripts/build_report.py" ./qa-results \
 This reads every `qa-results/*/result.json` - browser cases recorded with
 `qa_record.py` and API cases from `api_harness.py` alike - builds the summary
 and detail tables, embeds screenshots inline, and writes a self-contained HTML
-report that can be shared as a file or attached to the ticket. Add the verdict,
+report that can be shared as a file or attached to the ticket. When a
+screenshot has a marked copy next to it (`<name>.marked.png`, from the
+**qa-annotate** plugin), the report embeds the marked copy instead. With
+qa-annotate installed, run its `qa-mark-run` skill on `./qa-results` before
+building the report so every failure screenshot shows what is wrong. Add the verdict,
 risk summary, scope, and open questions with `--summary summary.md`; that file's
 content is placed above the tables.
 

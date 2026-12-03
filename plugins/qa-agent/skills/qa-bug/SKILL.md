@@ -113,7 +113,13 @@ team about scheduling - phrase it as a recommendation and include the factors
 
 Attach, in this order of usefulness:
 
-1. A screenshot of the failure state with the relevant area visible.
+1. A screenshot of the failure state with the relevant area visible. When the
+   **qa-annotate** plugin is installed, attach the marked copy
+   (`<name>.marked.png`: box and numbered reason on the failing element,
+   Expected / Actual banner, personal data blurred) instead of the original.
+   If a failure screenshot has no marked copy yet, make one with the
+   `qa-mark` skill first, and list it as "approximate" in the report if its
+   boxes were placed by eye. Keep the original local unless asked for it.
 2. The failing request/response pair, or the console error and stack trace.
 3. A Playwright trace (or video) for a multi-step or timing-dependent defect -
    the developer can replay the whole run, which usually removes a round trip.
