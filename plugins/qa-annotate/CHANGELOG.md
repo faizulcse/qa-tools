@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+- **Numbered labels read "1. reason".** The number in a box or arrow label
+  is followed by a dot (it showed as "1 reason"); an arrow without a label
+  shows "1.".
+- **No blank space under short screenshots.** `draw` opened the drawing
+  window 600 px tall, so a marked copy of a screenshot shorter than that had
+  white space below the footer; the image now ends at the footer.
+- **Number badges stay on top of arrows** when an arrow crosses a box's
+  corner.
+
 ## 0.1.0
 
 - First release.

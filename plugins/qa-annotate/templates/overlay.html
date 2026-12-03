@@ -149,7 +149,7 @@
   boxes.forEach((m) => {
     if (!m.label) return;
     const c = color(m.level);
-    const lab = el("div", "label", stage, m.n + "  " + m.label);
+    const lab = el("div", "label", stage, m.n + ". " + m.label);
     lab.style.setProperty("--c", c);
     const gap = 8 * k, lw = lab.offsetWidth, lh = lab.offsetHeight;
     const midY = m.y + m.h / 2 - lh / 2;
@@ -172,7 +172,7 @@
         `<marker id="h-${l}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="${COLORS[l]}" stroke="#fff" stroke-width="1"/></marker>`
       ).join("");
     }
-    const lab = el("div", "label", stage, m.n + "  " + (m.label || ""));
+    const lab = el("div", "label", stage, m.label ? m.n + ". " + m.label : m.n + ".");
     lab.style.setProperty("--c", c);
     const dx = m.x > W / 2 ? -1 : 1, dy = m.y > H / 2 ? -1 : 1;
     const off = 70 * k;
@@ -194,8 +194,8 @@
     }
   });
   stage.appendChild(svg);
-  // labels above the arrows
-  stage.querySelectorAll(".label").forEach((n) => stage.appendChild(n));
+  // badges and labels above the arrows
+  stage.querySelectorAll(".badge, .label").forEach((n) => stage.appendChild(n));
 
   const foot = document.getElementById("foot");
   if (D.foot) foot.textContent = D.foot; else foot.remove();

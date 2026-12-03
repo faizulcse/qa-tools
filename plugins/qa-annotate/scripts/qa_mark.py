@@ -551,7 +551,8 @@ class Renderer:
             self.opened = True
         else:
             pw(DRAW_SESSION, "goto", url, cwd=cwd)
-        pw(DRAW_SESSION, "resize", str(w), "600", cwd=cwd)
+        # a short window: the full-page shot then ends where the page ends, with no blank space
+        pw(DRAW_SESSION, "resize", str(w), "100", cwd=cwd)
         out.parent.mkdir(parents=True, exist_ok=True)
         pw(DRAW_SESSION, "screenshot", "--full-page", f"--filename={out}", cwd=cwd)
         if not out.exists():
