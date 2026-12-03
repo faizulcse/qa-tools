@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.8.0
 
 - **Marked screenshots from qa-annotate.** When the qa-annotate plugin is
   installed, `qa-test-ui` marks each failed check's screenshot right after

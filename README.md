@@ -243,17 +243,17 @@ Updates install automatically by default. To update now:
    only update when the marketplace entry's version changes.
 3. Commit and push.
 
-Tag releases if you want people to pin one: `/plugin marketplace add owner/repo@v0.8.0`.
+Tag releases if you want people to pin one: `/plugin marketplace add owner/repo@v0.9.0`.
 
 ## Versions
 
-Marketplace (`qa-tools`): **0.8.0**
+Marketplace (`qa-tools`): **0.9.0**
 
 | Plugin | Version | Changelog |
 | --- | --- | --- |
-| qa-agent | 0.7.0 | [`plugins/qa-agent/CHANGELOG.md`](plugins/qa-agent/CHANGELOG.md) |
+| qa-agent | 0.8.0 | [`plugins/qa-agent/CHANGELOG.md`](plugins/qa-agent/CHANGELOG.md) |
 | qa-loop | 0.2.0 | [`plugins/qa-loop/CHANGELOG.md`](plugins/qa-loop/CHANGELOG.md) |
-| qa-annotate | 0.1.0 | [`plugins/qa-annotate/CHANGELOG.md`](plugins/qa-annotate/CHANGELOG.md) |
+| qa-annotate | 0.2.0 | [`plugins/qa-annotate/CHANGELOG.md`](plugins/qa-annotate/CHANGELOG.md) |
 | git-agent | 0.1.0 | [`plugins/git-agent/CHANGELOG.md`](plugins/git-agent/CHANGELOG.md) |
 | pw-setup-agent | 0.3.0 | [`plugins/pw-setup-agent/CHANGELOG.md`](plugins/pw-setup-agent/CHANGELOG.md) |
 

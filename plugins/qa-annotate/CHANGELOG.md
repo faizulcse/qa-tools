@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.2.0
 
 - **Marks failures without being asked.** A `PostToolUse` hook
   (`hooks/remind_mark.py`) fires after a failed `qa_record.py check` (or
