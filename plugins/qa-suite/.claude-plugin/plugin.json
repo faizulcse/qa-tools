@@ -1,0 +1,17 @@
+{
+  "name": "qa-suite",
+  "version": "0.1.0",
+  "description": "Runs across builds and releases: smoke tests with one PASS or FAIL answer, regression selection from a git diff with a reason for each case and a comparison with the previous run, and a GO / NO-GO release summary. Requires qa-agent. No MCP servers.",
+  "author": {
+    "name": "MD. FAIZUL ISLAM"
+  },
+  "keywords": [
+    "qa",
+    "smoke-test",
+    "regression",
+    "impact-analysis",
+    "release",
+    "go-no-go"
+  ],
+  "license": "MIT"
+}

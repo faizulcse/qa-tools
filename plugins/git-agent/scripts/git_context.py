@@ -27,7 +27,7 @@ def git(*args: str) -> str:
     result = subprocess.run(
         ["git", *args],
         capture_output=True,
-        text=True,
+        text=True, encoding="utf-8", errors="replace",
     )
     if result.returncode != 0:
         stderr = result.stderr.strip()
@@ -224,4 +224,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     main()

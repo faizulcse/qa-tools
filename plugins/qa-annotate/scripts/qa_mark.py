@@ -87,11 +87,11 @@ def load_spec(path: str | Path) -> tuple[Path, dict]:
         p = spec_path_for(p)
     if not p.exists():
         die(f"no spec at {p} (create one with new, from-record or from-results)")
-    return p, json.loads(p.read_text())
+    return p, json.loads(p.read_text(encoding="utf-8"))
 
 
 def save_spec(p: Path, spec: dict) -> None:
-    p.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n")
+    p.write_text(json.dumps(spec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def rel(target: Path, base: Path) -> str:
@@ -162,11 +162,25 @@ def resolve_evidence(path: str, *bases: Path) -> Path | None:
 # --------------------------------------------------------------------------- #
 # playwright-cli
 
-def pw(session: str, *args: str, cwd: str | None = None) -> str:
+def pw_command() -> list[str]:
+    """How to start playwright-cli. On Windows the npm launcher is a .cmd file, and
+    cmd.exe cuts multi-line arguments and mangles quotes, so run its script with node."""
     exe = shutil.which("playwright-cli")
     if not exe:
         die("playwright-cli is not on PATH (set it up with qa-agent's qa-setup first)")
-    out = subprocess.run([exe, f"-s={session}", *args], capture_output=True, text=True, cwd=cwd)
+    if exe.lower().endswith((".cmd", ".bat")):
+        here = Path(exe).resolve().parent
+        node = shutil.which("node")
+        for script in (here / "node_modules/@playwright/cli/playwright-cli.js",  # global install
+                       here.parent / "@playwright/cli/playwright-cli.js"):       # node_modules/.bin
+            if node and script.is_file():
+                return [node, str(script)]
+    return [exe]
+
+
+def pw(session: str, *args: str, cwd: str | None = None) -> str:
+    out = subprocess.run([*pw_command(), f"-s={session}", *args], capture_output=True, text=True,
+                         encoding="utf-8", errors="replace", cwd=cwd)
     text = (out.stdout or "") + (out.stderr or "")
     m = re.search(r"^### Error\s*\n(.+?)(?:\n###|\Z)", text, re.S | re.M)
     if m or out.returncode != 0:
@@ -256,7 +270,7 @@ def find_result_json(case: str) -> Path:
 
 
 def specs_from_record(result_file: Path, only: int | None, force: bool) -> tuple[list[Path], list[str]]:
-    r = json.loads(result_file.read_text())
+    r = json.loads(result_file.read_text(encoding="utf-8"))
     made, skipped = [], []
     entries = sorted(r.get("checks", []) + r.get("steps", []), key=lambda s: s.get("n", 0))
     for e in entries:
@@ -289,7 +303,7 @@ ITEM_LEVEL = {"fail": "fail", "partial": "warn", "not_fixed": "fail", "partly": 
 
 
 def specs_from_results(results_file: Path, only: str | None, force: bool) -> tuple[list[Path], list[str]]:
-    r = json.loads(results_file.read_text())
+    r = json.loads(results_file.read_text(encoding="utf-8"))
     made, skipped = [], []
     for it in r.get("items", []):
         if only and it.get("id") != only:
@@ -539,7 +553,7 @@ class Renderer:
         d = self.tmp / str(self.count)
         d.mkdir()
         shutil.copyfile(src, d / "source.png")
-        (d / "index.html").write_text(TEMPLATE.read_text().replace("/*__DATA__*/", page_data(spec_file, spec)))
+        (d / "index.html").write_text(TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/", page_data(spec_file, spec)), encoding="utf-8")
         url = f"{self.base}/{self.count}/index.html"
         cwd = str(self.tmp)
         if not self.opened:
@@ -619,7 +633,7 @@ def cmd_draw(a) -> int:
 def sources_under(path: Path) -> tuple[list[Path], list[Path]]:
     """(record files, results files) under PATH."""
     if path.is_file():
-        data = json.loads(path.read_text())
+        data = json.loads(path.read_text(encoding="utf-8"))
         return ([path], []) if "checks" in data or "caseId" in data else ([], [path])
     records = sorted(path.rglob("result.json"))
     results = sorted(p for p in path.rglob("results-*.json"))
@@ -665,7 +679,7 @@ def cmd_check(a) -> int:
     problems = warns = 0
     seen = set()
     for sp in spec_files:
-        spec = json.loads(sp.read_text())
+        spec = json.loads(sp.read_text(encoding="utf-8"))
         src, out = source_of(sp, spec), output_of(sp, spec)
         seen.add(src)
         tag = str(sp)
@@ -689,7 +703,7 @@ def cmd_check(a) -> int:
     if path.is_dir():
         records, results = sources_under(path)
         for f in records:
-            r = json.loads(f.read_text())
+            r = json.loads(f.read_text(encoding="utf-8"))
             for e in r.get("checks", []) + r.get("steps", []):
                 p = resolve_evidence(e["screenshot"], f.parent) if e.get("status") == "FAIL" and e.get("screenshot") else None
                 if p and p not in seen:
@@ -697,7 +711,7 @@ def cmd_check(a) -> int:
                     warns += 1
                     seen.add(p)
         for f in results:
-            r = json.loads(f.read_text())
+            r = json.loads(f.read_text(encoding="utf-8"))
             for it in r.get("items", []):
                 bad = it.get("type") == "issue" or it.get("status") in ITEM_LEVEL
                 for ev in it.get("evidence", []) if bad else []:
@@ -797,4 +811,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

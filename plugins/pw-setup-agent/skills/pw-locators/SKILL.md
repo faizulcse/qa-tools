@@ -6,7 +6,8 @@ description: >
   can't find the element", "strict mode violation", "replace XPath", "add a
   data-testid", "locator for a table row", "wait for an element", or when
   adapting example page objects to a real application, or when a pw-check
-  finding mentions XPath, element handles, CSS locators or waits. Gives the
+  finding mentions XPath, element handles, CSS locators or waits. For a failing
+  or flaky test run use pw-heal, which decides first who is wrong. Gives the
   locator priority order, patterns for hard cases and how to wait correctly.
 metadata:
   version: "0.1.0"

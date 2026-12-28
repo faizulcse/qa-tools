@@ -137,7 +137,7 @@ def posted_log() -> dict:
     f = STATE_DIR / "comments.jsonl"
     out = {}
     if f.exists():
-        for line in f.read_text().splitlines():
+        for line in f.read_text(encoding="utf-8").splitlines():
             if line.strip():
                 r = json.loads(line)
                 out[str(Path(r["draft"]))] = r
@@ -156,7 +156,7 @@ def open_drafts(folder: Path, log: dict):
             match = max(cands, key=lambda p: p.stat().st_mtime) if cands else None
         if not match:
             rows.append((d, "not posted"))
-        elif match.exists() and d.read_text().strip() != match.read_text().strip() and d.stat().st_mtime > match.stat().st_mtime:
+        elif match.exists() and d.read_text(encoding="utf-8").strip() != match.read_text(encoding="utf-8").strip() and d.stat().st_mtime > match.stat().st_mtime:
             rows.append((d, f"changed after posting ({match.name})"))
     return rows
 
@@ -165,7 +165,7 @@ def ledger_open():
     f = STATE_DIR / "ledger.json"
     if not f.exists():
         return []
-    return [e for e in json.loads(f.read_text()) if e.get("status") == "open"]
+    return [e for e in json.loads(f.read_text(encoding="utf-8")) if e.get("status") == "open"]
 
 
 def _flat(text: str) -> str:
@@ -190,7 +190,7 @@ def my_comment_texts(key: str, my_id: str) -> list[str]:
 
 def posted_on_jira(draft: Path, key: str, mine: list[str]) -> bool:
     jc = jira()
-    md = draft.read_text()
+    md = draft.read_text(encoding="utf-8")
     if hasattr(jc, "strip_own_key"):
         md, _ = jc.strip_own_key(md, key)
     d = _flat(jc.md_to_jira(md))
@@ -259,4 +259,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

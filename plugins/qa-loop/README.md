@@ -30,7 +30,7 @@ standard library only. No MCP servers.
 | `qa-ledger` | "did you restore everything", "what did you change" | Records each test-data change before it's made, checks it's restored or changed by someone else, writes the Test data lines |
 | `qa-browser` | "the OTP is in yopmail", "impersonate the owner", "wait for the session to expire" | Tab guard, yopmail code reader, toast recorder, waits, deploy-error check |
 | `qa-perms` | "test the role permissions", "is the API protected", "which account am I signed in as" | Preflight (`whoami`), endpoint permission matrix, compare two accounts |
-| `qa-results` | "test KEY and give a report", "draft the comment" | One results file → guardrail check → report and Jira draft from the same data |
+| `qa-results` | "test KEY and give a report", "retest and report" | One results file → guardrail check → report and Jira draft from the same data |
 | `qa-decisions` | "this is expected", "ignore this", "fix this in another ticket", "mistake in the AC" | Per-ticket and global decisions that reports respect |
 
 ## Scripts

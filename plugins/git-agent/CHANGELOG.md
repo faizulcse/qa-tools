@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1
+
+- **Works on Windows with any language.** Files, output and `playwright-cli`
+  results are read and written as UTF-8. Before, characters such as ✅ or é could
+  stop a script with `UnicodeEncodeError` on Windows.
+
 ## 0.1.0
 
 - Initial release. One skill, `commit-draft`: reads the staged (or, if nothing

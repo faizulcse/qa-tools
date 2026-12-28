@@ -3,13 +3,13 @@ name: qa-analyze
 description: >
   This skill should be used when the user wants to turn a feature's requirements
   into a test plan - "analyze this ticket", "what should I test", "write test
-  cases for", "review these acceptance criteria", "generate test scenarios",
-  "build a test plan", "what edge cases am I missing", "check coverage for this
+  cases for", "review these acceptance criteria", "review this story",
+  "generate test scenarios", "build a test plan", "what edge cases am I missing", "check coverage for this
   feature", or when they paste a Jira ticket, PRD, spec, design doc, or list of
   acceptance criteria and want QA analysis. This is the entry point for the QA
   agent workflow and runs before any test execution.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Requirements Analysis and Test Design
@@ -30,6 +30,21 @@ test cases from a skim of the ticket.
   them from the feature type using `references/coverage-heuristics.md`.
 - **Order by risk, not by ticket order.** A P1 test plan the user can execute in
   30 minutes beats a 200-case plan they will never run.
+
+## Review-Only Mode
+
+When the user wants a story checked **before development** ("review this story",
+"is this ticket ready for development", "find gaps in the requirements"), run
+Phases 0 to 2 and stop. Do not write test cases. Return:
+
+1. **Ready**, **Ready with questions** or **Not ready**, with the reason. Any
+   `Blocking` question means Not ready.
+2. The `Q-` list, blocking questions first, each naming who can answer it.
+3. Acceptance criteria that cannot be tested as written, each with a proposed
+   rewrite that has an observable result, marked as a proposal.
+4. Missing criteria (`IMP-` items), worded so they can be pasted into the ticket.
+
+Save it as `requirement-review.md`. Post it to the ticket only after the user's OK.
 
 ## Phase 0 - Gather Inputs
 

@@ -3,7 +3,7 @@ name: qa-jira
 description: >
   This skill should be used for any Jira interaction in the QA workflow -
   "pull up ticket PROJ-123", "get the acceptance criteria from Jira", "what does
-  this ticket say", "file this to Jira", "create a Jira bug", "comment on the
+  this ticket say", "file this to Jira", "comment on the
   ticket", "attach the report to the ticket", "find similar bugs", "what's in QA
   right now", or whenever a Jira issue key like PROJ-1234 appears in a QA
   request. Uses a bundled zero-dependency REST client - no MCP server or

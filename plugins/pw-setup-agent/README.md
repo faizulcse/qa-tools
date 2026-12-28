@@ -21,6 +21,7 @@ happened without writing code, use qa-agent's `qa-test-ui` instead.
 | **pw-page-objects** | "create a page object", "add a component", "write a spec for this page", "register a fixture" | Page objects, components, fixtures and specs written the project's way |
 | **pw-login** | "sign me in for the tests", "refresh the test session", "who-am-I returns 401" | Google sign-in with you: checks the saved session, opens the browser for you to sign in, saves it, and explains what went wrong if it fails |
 | **pw-locators** | "which locator should I use", "fix this flaky selector", "strict mode violation", "replace XPath" | Role- and label-based locators, patterns for hard cases, correct waits |
+| **pw-heal** | "fix the failing tests", "find the flaky tests", "is this a bug or a bad test" | A verdict per failure (app, test or environment), repaired test code, and proof from repeated runs. App bugs stay red |
 | **pw-core-config** | "add a browser", "run against staging", "change the timeout", "set retries", "add mobile testing" | Safe changes to `playwright.config.ts` and the tsconfig, explained |
 
 You never invoke a skill by name. Describe what you want and it loads.
@@ -272,6 +273,9 @@ failures.
 | `scripts/scaffold.mjs` | Writes or merges the project from the templates (dry run by default) |
 | `scripts/init_env.mjs` | Creates or syncs `.env` from `.env.example` |
 | `scripts/check_setup.mjs` | Structure and convention checks |
+| `scripts/triage.mjs` | Groups failures from Playwright JSON reports, and separates failing from flaky |
+| `agents/test-healer.md` | Agent that runs `pw-heal` in its own context |
+| `skills/pw-heal/SKILL.md` | Diagnosis and repair of failing tests |
 | `skills/pw-setup/SKILL.md` | Setup procedure |
 | `skills/pw-check/SKILL.md` | Check procedure and rule list |
 | `skills/pw-page-objects/` | Page object, fixture and spec conventions, with `references/examples.md` |
