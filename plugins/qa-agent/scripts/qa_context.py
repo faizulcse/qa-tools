@@ -63,14 +63,14 @@ def load() -> dict:
     if not f.exists():
         return {}
     try:
-        return json.loads(f.read_text())
+        return json.loads(f.read_text(encoding="utf-8"))
     except Exception:  # noqa: BLE001
         return {}
 
 
 def save(data: dict) -> None:
     data["updatedAt"] = datetime.now(timezone.utc).isoformat()
-    store().write_text(json.dumps(data, indent=2) + "\n")
+    store().write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
 
 
 def resolved(data: dict) -> bool:
@@ -176,4 +176,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     main()

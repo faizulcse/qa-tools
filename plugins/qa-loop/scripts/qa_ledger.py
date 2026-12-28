@@ -33,12 +33,12 @@ def now() -> str:
 
 
 def load() -> list[dict]:
-    return json.loads(LEDGER.read_text()) if LEDGER.exists() else []
+    return json.loads(LEDGER.read_text(encoding="utf-8")) if LEDGER.exists() else []
 
 
 def save(rows: list[dict]) -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    LEDGER.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n")
+    LEDGER.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def get(rows, rid: int) -> dict:
@@ -95,7 +95,7 @@ def cmd_list(a) -> int:
 
 def run_check(cmd: str) -> str | None:
     try:
-        out = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=120)
+        out = subprocess.run(cmd, shell=True, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
     except subprocess.TimeoutExpired:
         return None
     if out.returncode != 0:
@@ -195,4 +195,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

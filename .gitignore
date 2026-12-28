@@ -4,6 +4,8 @@
 !.env.example
 .qa-agent/
 .qa-loop/
+.qa-suite/
+.qa-mobile/
 /qa-results/
 qa-workspace/
 .playwright-cli/

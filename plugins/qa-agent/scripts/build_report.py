@@ -31,6 +31,7 @@ import html
 import json
 import mimetypes
 import re
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -46,7 +47,7 @@ def load_results(root: Path) -> list[dict]:
     rows = []
     for f in sorted(root.glob("*/result.json")):
         try:
-            data = json.loads(f.read_text())
+            data = json.loads(f.read_text(encoding="utf-8"))
             data["_dir"] = f.parent
             data["_kind"] = "api" if "exchanges" in data else "ui"
             rows.append(data)
@@ -61,7 +62,7 @@ def load_playwright_json(path: Path) -> list[dict]:
     """Ingest `npx playwright test --reporter=json` output as report rows, so a
     cycle mixing hand-driven cases and promoted specs produces one report."""
     try:
-        data = json.loads(Path(path).read_text())
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
     except Exception as e:  # noqa: BLE001
         print(f"skipping {path}: {e}")
         return []
@@ -334,7 +335,7 @@ def render_case_html(r: dict, embed: bool) -> str:
                      'what the tester actually asserted against.</p>')
         for p in snaps:
             try:
-                body = p.read_text(errors="replace")
+                body = p.read_text(errors="replace", encoding="utf-8")
             except Exception:  # noqa: BLE001
                 continue
             trimmed = body if len(body) <= 6000 else body[:6000] + "\n... (truncated)"
@@ -464,16 +465,19 @@ def main():
             f"No results found under {root}"
             + (f" or in {a.playwright_json}" if a.playwright_json else ""))
 
-    summary_md = Path(a.summary).read_text() if a.summary and Path(a.summary).exists() else ""
+    summary_md = Path(a.summary).read_text(encoding="utf-8-sig") if a.summary and Path(a.summary).exists() else ""
     content = (build_md(rows, a.title, summary_md) if a.format == "md"
                else build_html(rows, a.title, summary_md, not a.no_embed))
 
     out = Path(a.out)
-    out.write_text(content)
+    out.write_text(content, encoding="utf-8")
     c = counts(rows)
     print(f"Wrote {out}  ({c['total']} cases: {c['PASS'] + c['PASS_WITH_ERRORS']} pass, "
           f"{c['FAIL'] + c['ERROR']} fail, {c['BLOCKED']} blocked)")
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     main()

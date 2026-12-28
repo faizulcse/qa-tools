@@ -4,12 +4,13 @@ description: >
   This skill should be used when the user wants test cases actually executed in
   a real browser - "run these tests", "test this in the browser", "execute the
   test plan", "verify this on staging", "reproduce this bug", "click through
-  this flow", "take screenshots of the failure", "explore this feature", or any
-  request to drive a web application and report what happened. Execution is
+  this flow", "take screenshots of the failure", or any request to drive a web
+  application and report what happened. For open-ended exploration or a bug
+  hunt, use qa-explore (qa-checks plugin) when it is installed. Execution is
   always via playwright-cli commands - never by writing Playwright spec files
   or scripts - and every step saves a page snapshot as evidence.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Browser Test Execution
@@ -299,6 +300,9 @@ with `video-start`, and turn on `video-show-actions` first so each action is
 labelled and its target highlighted in the recording.
 
 ## Exploratory Passes
+
+When the **qa-checks** plugin is installed, use its `qa-explore` skill for
+charter-based exploration. Without it:
 
 When there is no case file yet - reproducing a reported bug, or charter-based
 exploration - drive the browser directly and narrate findings. Structure the

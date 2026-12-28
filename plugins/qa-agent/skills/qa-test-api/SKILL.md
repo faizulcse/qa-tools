@@ -8,7 +8,7 @@ description: >
   Postman collection, or sample request and want it exercised. Covers contract,
   validation, authorization, and error-path testing with recorded evidence.
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # API Test Execution
@@ -126,6 +126,31 @@ conditions - the AC will not mention them and the defects live here.
 For each acceptance criterion verified through the UI, verify the same fact at
 the API and, where possible, in the database. A value that is correct on screen
 and wrong in the payload is a real defect that UI-only testing misses.
+
+## Chaining Requests
+
+When one request needs data from another, keep the whole flow in one case and
+stop at the first broken link, so later failures do not hide the cause:
+
+```python
+with ApiCase("TC-31", "Order can be created, read and cancelled") as c:
+    r = c.post("/v1/orders", json_body={"sku": "QA-1", "quantity": 1})
+    order_id = r.path("id")
+    if c.check_status(r, 201) and c.check(order_id, "the response has an id", order_id):
+        try:
+            r = c.get(f"/v1/orders/{order_id}")
+            c.check_status(r, 200)
+            c.check_json(r, "status", "open")
+        finally:
+            c.check_status(c.delete(f"/v1/orders/{order_id}"), [200, 204])
+        c.check_status(c.get(f"/v1/orders/{order_id}"), 404)
+```
+
+- Take ids and tokens from the response; never hard-code them.
+- Clean up in `finally`, so a failed check does not leave records behind.
+- Read back after every write: a 201 does not prove that it was saved.
+- Sign-in works the same way: request a token, then pass it in `headers`. The
+  harness redacts auth headers in the evidence.
 
 ## Working from a Spec
 

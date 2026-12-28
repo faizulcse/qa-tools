@@ -26,17 +26,35 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shutil
 import subprocess
 import sys
 import time
 import urllib.parse
+from pathlib import Path
 
 TAB_RE = re.compile(r"^- (\d+): (\(current\) )?\[(.*)\]\((.*)\)\s*$")
 
 
+def pw_command() -> list[str]:
+    """How to start playwright-cli. On Windows the npm launcher is a .cmd file, and
+    cmd.exe cuts multi-line arguments and mangles quotes, so run its script with node."""
+    exe = shutil.which("playwright-cli")
+    if not exe:
+        sys.exit("ERROR: playwright-cli is not on PATH (set it up with qa-agent's qa-setup first)")
+    if exe.lower().endswith((".cmd", ".bat")):
+        here = Path(exe).resolve().parent
+        node = shutil.which("node")
+        for script in (here / "node_modules/@playwright/cli/playwright-cli.js",  # global install
+                       here.parent / "@playwright/cli/playwright-cli.js"):       # node_modules/.bin
+            if node and script.is_file():
+                return [node, str(script)]
+    return [exe]
+
+
 def pw(session: str, *args: str, check=True) -> str:
     cmd = ["playwright-cli", f"-s={session}", *args]
-    r = subprocess.run(cmd, capture_output=True, text=True)
+    r = subprocess.run([*pw_command(), *cmd[1:]], capture_output=True, text=True, encoding="utf-8", errors="replace")
     if "is not open" in (r.stdout + r.stderr):
         sys.exit(f"ERROR: playwright-cli session '{session}' is not open. "
                  f"Open it (playwright-cli -s={session} open --headed <url>) and sign in first.")
@@ -252,4 +270,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

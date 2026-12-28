@@ -3,7 +3,8 @@ name: qa-results
 description: >
   This skill should be used to record test results and produce the report and
   the Jira draft from them - "give me a report", "test KEY and give a report",
-  "write the report", "draft the comment", "retest and report", or at the end
+  "write the ticket report from the results file",
+  "retest and report", or at the end
   of any test or retest run. Keeps one structured results file per run
   (ACs, issues with steps, retest items, evidence, observations, not tested),
   checks it against guardrails (evidence for every failure, complete issues,

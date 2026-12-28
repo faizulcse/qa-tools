@@ -1,0 +1,18 @@
+{
+  "name": "qa-checks",
+  "version": "0.1.0",
+  "description": "Specialist checks: accessibility (WCAG), exploratory sessions, visual comparison with baselines, environments and Figma, safe security checks, and synthetic test data with masking. Requires qa-agent. No MCP servers needed; Figma comparison uses the Figma connector when present.",
+  "author": {
+    "name": "MD. FAIZUL ISLAM"
+  },
+  "keywords": [
+    "qa",
+    "accessibility",
+    "wcag",
+    "exploratory-testing",
+    "visual-regression",
+    "security",
+    "test-data"
+  ],
+  "license": "MIT"
+}

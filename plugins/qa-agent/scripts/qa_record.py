@@ -63,11 +63,11 @@ def load(case_id: str, out_dir: str | None) -> tuple[Path, dict]:
     f = d / "result.json"
     if not f.exists():
         sys.exit(f"ERROR: no case started for {case_id}. Run: qa_record.py start {case_id} --title ...")
-    return f, json.loads(f.read_text())
+    return f, json.loads(f.read_text(encoding="utf-8"))
 
 
 def save(f: Path, r: dict) -> None:
-    f.write_text(json.dumps(r, indent=2, default=str))
+    f.write_text(json.dumps(r, indent=2, default=str), encoding="utf-8")
 
 
 def next_n(r: dict) -> int:
@@ -178,7 +178,7 @@ def read_lines(path: str | None, limit: int = 200) -> list[str]:
         print(f"  warning: not found: {p}")
         return []
     out = []
-    for line in p.read_text(errors="replace").splitlines():
+    for line in p.read_text(errors="replace", encoding="utf-8").splitlines():
         line = line.rstrip()
         if not line.strip() or NOISE.match(line):
             continue
@@ -324,4 +324,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     main()

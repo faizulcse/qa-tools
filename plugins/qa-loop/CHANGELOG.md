@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+- `qa-results` no longer shares trigger phrases with `qa-comment` and `qa-report`.
+- **Works on Windows with any language.** Files, output and `playwright-cli`
+  results are read and written as UTF-8. Before, characters such as ✅ or é could
+  stop a script with `UnicodeEncodeError` on Windows.
+- **playwright-cli works on Windows.** It is started through Node instead of its
+  `.cmd` file, which cut multi-line JavaScript short or could not be
+  started at all.
+
 ## 0.2.0
 
 - **qa-perms** (`qa_perms.py`): `whoami` preflight (user, masked email,

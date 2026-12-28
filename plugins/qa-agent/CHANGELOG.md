@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.9.0
+
+- "Create a Jira bug" now goes to `qa-bug` only, which writes the report first and
+  then files it through `qa-jira`.
+- **`qa-analyze` can review a story before development:** a review-only mode that
+  stops before test cases and answers Ready, Ready with questions or Not ready.
+- **`qa-test-api` covers request chains:** create, read back, clean up, with an
+  example.
+- **Clear borders with the new plugins:** open-ended exploration goes to
+  `qa-explore` (qa-checks) and release decisions to `qa-release` (qa-suite) when
+  they are installed.
+- **Works on Windows with any language.** Files, output and `playwright-cli`
+  results are read and written as UTF-8. Before, characters such as ✅ or é could
+  stop a script with `UnicodeEncodeError` on Windows.
+- `.env`, description and comment files saved with a byte order mark are read
+  correctly.
+
 ## 0.8.0
 
 - **Marked screenshots from qa-annotate.** When the qa-annotate plugin is

@@ -105,11 +105,11 @@ def print_lint(path, errors, warns) -> None:
 
 def cmd_lint(a) -> int:
     p = Path(a.file)
-    md = p.read_text()
+    md = p.read_text(encoding="utf-8")
     if a.fix:
         fixed = fix_text(md)
         if fixed != md:
-            p.write_text(fixed)
+            p.write_text(fixed, encoding="utf-8")
             print(f"fixed: removed links in {p}")
             md = fixed
     errors, warns = lint_text(md, a.key, a.allow_keys, a.allow_links)
@@ -136,7 +136,7 @@ def tester_name() -> str:
 
 def cmd_new(a) -> int:
     tpl = PLUGIN_ROOT / "templates" / TEMPLATES[a.template]
-    text = tpl.read_text()
+    text = tpl.read_text(encoding="utf-8")
     title = a.title
     if not title:
         s, issue = jira().api("GET", f"/rest/api/2/issue/{a.key}", params={"fields": "summary"})
@@ -149,7 +149,7 @@ def cmd_new(a) -> int:
     if out.exists() and not a.force:
         die(f"{out} exists; pass --force to overwrite or --out to choose another file")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(text)
+    out.write_text(text, encoding="utf-8")
     print(f"draft: {out}")
     left = sorted(set(re.findall(r"<<[^>]*>>", text)))
     if left:
@@ -176,12 +176,12 @@ def posted_path(draft: Path) -> Path:
 
 def log_comment(entry: dict) -> None:
     STATE_DIR.mkdir(parents=True, exist_ok=True)
-    with (STATE_DIR / "comments.jsonl").open("a") as f:
+    with (STATE_DIR / "comments.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(entry) + "\n")
 
 
 def prepare(key: str, path: Path, allow_keys=False, allow_links=False):
-    md = path.read_text()
+    md = path.read_text(encoding="utf-8")
     errors, warns = lint_text(md, key, allow_keys, allow_links)
     print_lint(path, errors, warns)
     if errors:
@@ -207,7 +207,7 @@ def cmd_post(a) -> int:
     jc.expect_ok(status, res, f"Commenting on {a.key}")
     cid = res.get("id")
     out = posted_path(path)
-    out.write_text(md)
+    out.write_text(md, encoding="utf-8")
     log_comment({"key": a.key, "id": cid, "action": "post", "draft": str(path),
                  "posted_copy": str(out), "at": dt.datetime.now().isoformat(timespec="seconds")})
     print(f"Comment added to {a.key} (id {cid})")
@@ -229,7 +229,7 @@ def cmd_edit(a) -> int:
     status, res = jc.api("PUT", f"/rest/api/2/issue/{a.key}/comment/{a.comment_id}", body={"body": wiki})
     jc.expect_ok(status, res, f"Editing comment {a.comment_id}")
     out = posted_path(path)
-    out.write_text(md)
+    out.write_text(md, encoding="utf-8")
     log_comment({"key": a.key, "id": a.comment_id, "action": "edit", "draft": str(path),
                  "posted_copy": str(out), "at": dt.datetime.now().isoformat(timespec="seconds")})
     print(f"Comment {a.comment_id} on {a.key} updated")
@@ -242,7 +242,7 @@ def cmd_log(a) -> int:
     if not f.exists():
         print("no comments posted through qa-loop yet")
         return 0
-    rows = [json.loads(x) for x in f.read_text().splitlines() if x.strip()]
+    rows = [json.loads(x) for x in f.read_text(encoding="utf-8").splitlines() if x.strip()]
     if a.key:
         rows = [r for r in rows if r["key"] == a.key]
     print("| When | Ticket | Action | Comment id | Posted copy |\n|---|---|---|---|---|")
@@ -289,4 +289,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

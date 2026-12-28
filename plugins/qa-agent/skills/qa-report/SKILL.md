@@ -3,12 +3,14 @@ name: qa-report
 description: >
   This skill should be used when the user wants a test report or cycle summary -
   "write the test report", "summarize the testing", "generate a QA report",
-  "what's the test status", "prepare sign-off", "give me the coverage summary",
+  "what's the test status", "sign off this ticket", "give me the coverage summary",
   "send the results to the team", or after a test run when results need to be
   communicated. Produces an evidence-backed report with results, coverage,
-  defects, open questions, and a sign-off recommendation.
+  defects, open questions, and a sign-off recommendation for one feature or
+  test cycle. For a go / no-go across a whole release, use qa-release (qa-suite
+  plugin) when it is installed.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Test Reporting

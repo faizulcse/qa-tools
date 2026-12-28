@@ -1,0 +1,16 @@
+{
+  "name": "qa-perf",
+  "version": "0.1.0",
+  "description": "Page speed in the browser and k6 load tests: smoke, load, stress, spike and soak profiles with agreed limits, a plan shown before any traffic is sent, and comparison between runs. Load tests need k6.",
+  "author": {
+    "name": "MD. FAIZUL ISLAM"
+  },
+  "keywords": [
+    "qa",
+    "performance",
+    "load-testing",
+    "k6",
+    "core-web-vitals"
+  ],
+  "license": "MIT"
+}

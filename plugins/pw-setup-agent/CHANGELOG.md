@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0
+
+- **New `pw-heal` skill:** diagnoses failing and flaky tests, decides whether the
+  app or the test is wrong, repairs test code without weakening it, and proves
+  the repair with repeated runs. App bugs are reported, never hidden.
+- **`triage.mjs`** groups the failures of one or more Playwright JSON reports by
+  cause and separates failing from flaky tests.
+- **`test-healer` agent** does the same in its own context.
+
 ## 0.3.0 - 2026-11-15
 
 Setup **always builds the project at the repository root** and **adopts

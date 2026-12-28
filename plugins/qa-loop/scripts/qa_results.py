@@ -59,7 +59,7 @@ PH_RE = re.compile(r"<<[^>]*>>")
 
 
 def load(path: str) -> dict:
-    return json.loads(Path(path).read_text())
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def items(r, t):
@@ -96,7 +96,7 @@ def cmd_init(a) -> int:
             "env": a.env or "<<environment>>", "accounts": a.accounts or "", "kind": a.kind, "items": [],
             "no_regression": "", "observations": [], "not_tested": [], "test_data": ""}
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+    out.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"results: {out}")
     return 0
 
@@ -182,7 +182,7 @@ def test_data_text(r: dict) -> str:
         return r["test_data"]
     try:
         out = subprocess.run([sys.executable, str(HERE / "qa_ledger.py"), "report", "--key", r["key"]],
-                             capture_output=True, text=True, timeout=30).stdout.strip()
+                             capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30).stdout.strip()
     except Exception:  # noqa: BLE001
         out = ""
     if not out or out.startswith("_Test data: nothing"):
@@ -304,7 +304,7 @@ def cmd_render(a) -> int:
     text = render_report(r) if a.as_ == "report" else render_comment(r)
     if a.out:
         Path(a.out).parent.mkdir(parents=True, exist_ok=True)
-        Path(a.out).write_text(text)
+        Path(a.out).write_text(text, encoding="utf-8")
         print(f"wrote {a.out}")
     else:
         print(text)
@@ -337,4 +337,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

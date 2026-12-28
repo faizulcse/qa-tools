@@ -43,13 +43,13 @@ def path_for(key: str | None) -> Path:
 
 def load(key: str | None) -> list[dict]:
     p = path_for(key)
-    return json.loads(p.read_text()) if p.exists() else []
+    return json.loads(p.read_text(encoding="utf-8")) if p.exists() else []
 
 
 def save(key: str | None, rows: list[dict]) -> None:
     p = path_for(key)
     p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n")
+    p.write_text(json.dumps(rows, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def for_ticket(key: str) -> list[dict]:
@@ -124,4 +124,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

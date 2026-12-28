@@ -1,0 +1,16 @@
+{
+  "name": "qa-mobile",
+  "version": "0.1.0",
+  "description": "Tests native and hybrid Android and iOS apps through Appium: taps, gestures, permissions, offline and interruption checks, with evidence. Requires qa-agent, Appium 2+ and a device or emulator.",
+  "author": {
+    "name": "MD. FAIZUL ISLAM"
+  },
+  "keywords": [
+    "qa",
+    "mobile",
+    "appium",
+    "android",
+    "ios"
+  ],
+  "license": "MIT"
+}

@@ -1,6 +1,6 @@
 # qa-tools
 
-A Claude Code / Cowork plugin marketplace with five plugins:
+A Claude Code / Cowork plugin marketplace with nine plugins:
 
 - **qa-agent**: an agentic QA assistant for manual testing. It turns tickets
   into test plans, runs them in a browser or against an API, files bugs, and
@@ -14,6 +14,12 @@ A Claude Code / Cowork plugin marketplace with five plugins:
 - **qa-annotate**: marks failing screenshots with a box and the failing
   reason, an Expected / Actual banner from the test record, and blur over
   personal data, in a separate marked copy.
+- **qa-suite**: smoke tests, regression selection from a code change, and a
+  go / no-go release summary.
+- **qa-checks**: accessibility, exploratory, visual and security checks, and
+  test data.
+- **qa-perf**: page speed and k6 load tests.
+- **qa-mobile**: native Android and iOS apps through Appium.
 - **git-agent**: drafts a commit message (title + description) from your
   current changes, in the repo's existing style.
 - **pw-setup-agent**: sets up a Playwright + TypeScript test project at the
@@ -21,8 +27,8 @@ A Claude Code / Cowork plugin marketplace with five plugins:
   objects, fixtures and typed test data, and checks that it follows the
   conventions.
 
-You don't need MCP servers or connectors. Everything runs on small bundled
-scripts.
+You don't need MCP servers or connectors (comparing a page with Figma is the one
+exception). Everything runs on small bundled scripts.
 
 ## Quick start
 
@@ -31,10 +37,12 @@ scripts.
 | You need | For | Check with |
 | --- | --- | --- |
 | [Claude Code](https://claude.com/claude-code) | everything | `claude --version` |
-| Python 3.8+ | qa-agent, qa-loop, qa-annotate and git-agent (standard library only, no `pip install`) | `python3 --version` |
-| git | git-agent | `git --version` |
+| Python 3.8+ | every plugin except pw-setup-agent (standard library only, no `pip install`) | `python3 --version` |
+| git | git-agent, qa-suite | `git --version` |
 | Node 20.12+ | pw-setup-agent | `node --version` |
 | Node 18+ | browser testing only (optional) | `node --version` |
+| k6 | qa-perf load tests only (optional) | `k6 version` |
+| Appium 2+ | qa-mobile only (optional) | `appium --version` |
 
 ### Step 2: Install the plugins
 
@@ -45,6 +53,10 @@ Inside a Claude Code session:
 /plugin install qa-agent@qa-tools
 /plugin install qa-loop@qa-tools
 /plugin install qa-annotate@qa-tools
+/plugin install qa-suite@qa-tools
+/plugin install qa-checks@qa-tools
+/plugin install qa-perf@qa-tools
+/plugin install qa-mobile@qa-tools
 /plugin install git-agent@qa-tools
 /plugin install pw-setup-agent@qa-tools
 ```
@@ -56,6 +68,10 @@ claude plugin marketplace add faizulcse/qa-tools
 claude plugin install qa-agent@qa-tools
 claude plugin install qa-loop@qa-tools
 claude plugin install qa-annotate@qa-tools
+claude plugin install qa-suite@qa-tools
+claude plugin install qa-checks@qa-tools
+claude plugin install qa-perf@qa-tools
+claude plugin install qa-mobile@qa-tools
 claude plugin install git-agent@qa-tools
 claude plugin install pw-setup-agent@qa-tools
 ```
@@ -183,6 +199,50 @@ screenshot is never changed.
 
 Full documentation: [`plugins/qa-annotate/README.md`](plugins/qa-annotate/README.md).
 
+## What qa-suite does
+
+| Skill | Say | Produces |
+| --- | --- | --- |
+| `qa-smoke` | "smoke test staging", "is the new build OK?" | One PASS or FAIL answer for the critical paths |
+| `qa-regress` | "what should I retest for this PR?" | Cases to rerun with reasons, changed areas without a case, comparison with the last run |
+| `qa-release` | "are we ready to release?" | GO, GO WITH CONDITIONS or NO-GO, with blockers and gaps |
+
+Full documentation: [`plugins/qa-suite/README.md`](plugins/qa-suite/README.md).
+
+## What qa-checks does
+
+| Skill | Say | Produces |
+| --- | --- | --- |
+| `qa-a11y` | "check accessibility on checkout" | WCAG findings, keyboard walk, 320 px check |
+| `qa-explore` | "try to break the checkout" | A time-boxed session with notes and confirmed bugs |
+| `qa-visual` | "did the UI change?", "does this match Figma?" | A picture of the differences, layouts at four widths |
+| `qa-security` | "security check on staging" | Safe checks of an app you own or may test |
+| `qa-data` | "generate 50 users", "mask this export" | Records, edge values, upload files, masked copies |
+
+Full documentation: [`plugins/qa-checks/README.md`](plugins/qa-checks/README.md).
+
+## What qa-perf and qa-mobile do
+
+| Skill | Say | Produces |
+| --- | --- | --- |
+| `qa-perf` | "is the dashboard slow?", "load test the API" | Page speed, or a k6 run judged against agreed limits |
+| `qa-mobile` | "test the Android app" | Recorded checks on a device or emulator |
+
+Full documentation: [`plugins/qa-perf/README.md`](plugins/qa-perf/README.md) and
+[`plugins/qa-mobile/README.md`](plugins/qa-mobile/README.md).
+
+## Which skill for which job
+
+| If you want to | Use | Not |
+| --- | --- | --- |
+| Run written test cases | `qa-test-ui` | `qa-explore`, which has no script |
+| Retest feedback on a ticket | `qa-changes` | `qa-regress`, which starts from a code change |
+| Report one ticket or test cycle | `qa-report`, `qa-results` | `qa-release`, which covers a whole release |
+| Check every role's permissions | `qa-perms` | `qa-security`, which looks for general weaknesses |
+| Track and restore changed settings | `qa-ledger` | `qa-data`, which creates and masks data |
+| Mark a known failure on a screenshot | `qa-mark` | `qa-visual`, which finds differences |
+| Pick one locator | `pw-locators` | `pw-heal`, which works on failing test runs |
+
 ## What git-agent does
 
 | Skill | Say | Produces |
@@ -204,6 +264,8 @@ Full documentation: [`plugins/git-agent/README.md`](plugins/git-agent/README.md)
 | `pw-check` | "check my Playwright setup" | A structure and conventions report (also `npm run check` in the project) |
 | `pw-page-objects` | "add a page object for the settings page" | Page objects and fixtures that follow the project conventions |
 | `pw-locators` | "which locator should I use" | Role- and label-based locators instead of CSS or XPath |
+| `pw-login` | "sign me in for the tests" | A saved Google sign-in session for the tests |
+| `pw-heal` | "fix the failing tests", "find the flaky tests" | App bug or bad test for each failure, repaired test code, proof |
 | `pw-core-config` | "add Firefox", "change the base URL" | Changes to `playwright.config.ts` and `.env` |
 
 It writes spec files. To drive a browser by hand without writing code, use
@@ -219,6 +281,11 @@ Updates install automatically by default. To update now:
 /plugin marketplace update
 /plugin update qa-agent@qa-tools
 /plugin update qa-loop@qa-tools
+/plugin update qa-annotate@qa-tools
+/plugin update qa-suite@qa-tools
+/plugin update qa-checks@qa-tools
+/plugin update qa-perf@qa-tools
+/plugin update qa-mobile@qa-tools
 /plugin update git-agent@qa-tools
 /plugin update pw-setup-agent@qa-tools
 ```
@@ -247,15 +314,19 @@ Tag releases if you want people to pin one: `/plugin marketplace add owner/repo@
 
 ## Versions
 
-Marketplace (`qa-tools`): **0.9.0**
+Marketplace (`qa-tools`): **0.10.0**
 
 | Plugin | Version | Changelog |
 | --- | --- | --- |
-| qa-agent | 0.8.0 | [`plugins/qa-agent/CHANGELOG.md`](plugins/qa-agent/CHANGELOG.md) |
-| qa-loop | 0.2.0 | [`plugins/qa-loop/CHANGELOG.md`](plugins/qa-loop/CHANGELOG.md) |
-| qa-annotate | 0.2.0 | [`plugins/qa-annotate/CHANGELOG.md`](plugins/qa-annotate/CHANGELOG.md) |
-| git-agent | 0.1.0 | [`plugins/git-agent/CHANGELOG.md`](plugins/git-agent/CHANGELOG.md) |
-| pw-setup-agent | 0.3.0 | [`plugins/pw-setup-agent/CHANGELOG.md`](plugins/pw-setup-agent/CHANGELOG.md) |
+| qa-agent | 0.9.0 | [`plugins/qa-agent/CHANGELOG.md`](plugins/qa-agent/CHANGELOG.md) |
+| qa-loop | 0.2.1 | [`plugins/qa-loop/CHANGELOG.md`](plugins/qa-loop/CHANGELOG.md) |
+| qa-annotate | 0.2.1 | [`plugins/qa-annotate/CHANGELOG.md`](plugins/qa-annotate/CHANGELOG.md) |
+| qa-suite | 0.1.0 | [`plugins/qa-suite/CHANGELOG.md`](plugins/qa-suite/CHANGELOG.md) |
+| qa-checks | 0.1.0 | [`plugins/qa-checks/CHANGELOG.md`](plugins/qa-checks/CHANGELOG.md) |
+| qa-perf | 0.1.0 | [`plugins/qa-perf/CHANGELOG.md`](plugins/qa-perf/CHANGELOG.md) |
+| qa-mobile | 0.1.0 | [`plugins/qa-mobile/CHANGELOG.md`](plugins/qa-mobile/CHANGELOG.md) |
+| git-agent | 0.1.1 | [`plugins/git-agent/CHANGELOG.md`](plugins/git-agent/CHANGELOG.md) |
+| pw-setup-agent | 0.4.0 | [`plugins/pw-setup-agent/CHANGELOG.md`](plugins/pw-setup-agent/CHANGELOG.md) |
 
 ## License
 

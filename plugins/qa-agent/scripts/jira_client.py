@@ -82,7 +82,7 @@ def load_dotenv(path=".env"):
     p = Path(path)
     if not p.exists():
         return
-    for line in p.read_text().splitlines():
+    for line in p.read_text(encoding="utf-8-sig").splitlines():
         line = line.strip()
         if not line or line.startswith("#") or "=" not in line:
             continue
@@ -652,7 +652,7 @@ def build_bug_payload(a, description):
 
 def cmd_create_bug(a):
     if a.description_file:
-        description = Path(a.description_file).read_text()
+        description = Path(a.description_file).read_text(encoding="utf-8-sig")
     elif a.description:
         description = a.description
     else:
@@ -741,7 +741,7 @@ def strip_own_key(md: str, key: str):
 
 
 def cmd_comment(a):
-    body = Path(a.body_file).read_text() if a.body_file else (a.body or sys.stdin.read())
+    body = Path(a.body_file).read_text(encoding="utf-8-sig") if a.body_file else (a.body or sys.stdin.read())
     body, notes = strip_own_key(body, a.key)
     for note in notes:
         print(f"NOTE: {note}", file=sys.stderr)
@@ -874,4 +874,7 @@ def main():
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     main()

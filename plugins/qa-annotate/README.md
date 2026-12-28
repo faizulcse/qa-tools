@@ -34,7 +34,7 @@ Restart Claude Code so the skills load. playwright-cli must be set up
 
 You don't have to ask for it. Two things make Claude mark failures on its own:
 
-- **A hook** (`hooks/remind_mark.py`, `PostToolUse` on Bash): after a
+- **A hook** (`hooks/remind_mark.py`, `PostToolUse` on Bash and PowerShell): after a
   `qa_record.py check … --fail --screenshot X` prints `[FAIL]`, it tells Claude
   to mark `X` with qa-mark right away, while the page is still open and the
   exact position can be read. It adds a reminder only and never blocks.

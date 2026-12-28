@@ -1,7 +1,7 @@
 {
   "name": "qa-tools",
   "metadata": {
-    "version": "0.9.0"
+    "version": "0.10.0"
   },
   "owner": {
     "name": "MD. FAIZUL ISLAM",
@@ -11,7 +11,7 @@
     {
       "name": "qa-agent",
       "source": "./plugins/qa-agent",
-      "version": "0.8.0",
+      "version": "0.9.0",
       "description": "Agentic QA assistant: requirements analysis into risk-ordered test plans, browser execution through playwright-cli commands with a saved page snapshot per step, API testing, structured bug reports, sprint ticket reviews, and Jira via a bundled REST client. No MCP servers.",
       "keywords": [
         "qa",
@@ -25,7 +25,7 @@
     {
       "name": "qa-loop",
       "source": "./plugins/qa-loop",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "The QA retest loop around qa-agent: what changed on a ticket since my last comment, open drafts and unrestored test data, a test-data ledger with a restore check, safe browser helpers (tab guard, yopmail OTP reader, toasts, waits), permission checks (preflight, endpoint matrix, compare), one results file rendered into both the report and the Jira draft with evidence guardrails, a decisions memory, and lint-checked Jira comments. Requires qa-agent. No MCP servers.",
       "keywords": [
         "qa",
@@ -41,7 +41,7 @@
     {
       "name": "qa-annotate",
       "source": "./plugins/qa-annotate",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "description": "Marks failing screenshots: a box or arrow with a numbered reason on the failing element, an Expected / Actual banner from the test record, and blur over personal data, in a separate marked copy. Requires qa-agent; draws through playwright-cli. No MCP servers.",
       "keywords": [
         "qa",
@@ -53,9 +53,64 @@
       ]
     },
     {
+      "name": "qa-suite",
+      "source": "./plugins/qa-suite",
+      "version": "0.1.0",
+      "description": "Runs across builds and releases: smoke tests with one PASS or FAIL answer, regression selection from a git diff with a reason for each case and a comparison with the previous run, and a GO / NO-GO release summary. Requires qa-agent. No MCP servers.",
+      "keywords": [
+        "qa",
+        "smoke-test",
+        "regression",
+        "impact-analysis",
+        "release",
+        "go-no-go"
+      ]
+    },
+    {
+      "name": "qa-checks",
+      "source": "./plugins/qa-checks",
+      "version": "0.1.0",
+      "description": "Specialist checks: accessibility (WCAG), exploratory sessions, visual comparison with baselines, environments and Figma, safe security checks, and synthetic test data with masking. Requires qa-agent. No MCP servers needed; Figma comparison uses the Figma connector when present.",
+      "keywords": [
+        "qa",
+        "accessibility",
+        "wcag",
+        "exploratory-testing",
+        "visual-regression",
+        "security",
+        "test-data"
+      ]
+    },
+    {
+      "name": "qa-perf",
+      "source": "./plugins/qa-perf",
+      "version": "0.1.0",
+      "description": "Page speed in the browser and k6 load tests: smoke, load, stress, spike and soak profiles with agreed limits, a plan shown before any traffic is sent, and comparison between runs. Load tests need k6.",
+      "keywords": [
+        "qa",
+        "performance",
+        "load-testing",
+        "k6",
+        "core-web-vitals"
+      ]
+    },
+    {
+      "name": "qa-mobile",
+      "source": "./plugins/qa-mobile",
+      "version": "0.1.0",
+      "description": "Tests native and hybrid Android and iOS apps through Appium: taps, gestures, permissions, offline and interruption checks, with evidence. Requires qa-agent, Appium 2+ and a device or emulator.",
+      "keywords": [
+        "qa",
+        "mobile",
+        "appium",
+        "android",
+        "ios"
+      ]
+    },
+    {
       "name": "git-agent",
       "source": "./plugins/git-agent",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Drafts a commit message - title and description - from the current working-tree changes, matched to the repository's existing commit style. Presents the draft for review and never commits without an explicit go-ahead. No MCP servers.",
       "keywords": [
         "git",
@@ -68,7 +123,7 @@
     {
       "name": "pw-setup-agent",
       "source": "./plugins/pw-setup-agent",
-      "version": "0.3.0",
+      "version": "0.4.0",
       "description": "Sets up and maintains a Playwright + TypeScript test project at the repository root (merged safely into an existing app) or in a sub-folder, using page objects, fixtures and typed test data, and checks that the project follows the conventions and works. No MCP servers required.",
       "keywords": [
         "playwright",

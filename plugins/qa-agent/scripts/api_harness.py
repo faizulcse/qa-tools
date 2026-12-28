@@ -31,6 +31,7 @@ import json
 import os
 import re
 import ssl
+import sys
 import time
 import urllib.error
 import urllib.parse
@@ -38,6 +39,10 @@ import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+for _s in (sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+    if hasattr(_s, "reconfigure"):
+        _s.reconfigure(encoding="utf-8")
 
 REDACT_HEADERS = {"authorization", "cookie", "set-cookie", "x-api-key",
                   "x-auth-token", "proxy-authorization"}
@@ -276,7 +281,7 @@ class ApiCase:
             self.result["failure"] = {"error": f"{exc_type.__name__}: {exc}"}
         self.result["finishedAt"] = _now()
         self.result["durationMs"] = int((time.time() - self._t0) * 1000)
-        (self.dir / "result.json").write_text(json.dumps(self.result, indent=2, default=str))
+        (self.dir / "result.json").write_text(json.dumps(self.result, indent=2, default=str), encoding="utf-8")
         print(f"[{self.result['status']}] {self.case_id} - {self.title} "
               f"({self.result['durationMs']}ms)")
         for c in self.result["checks"]:

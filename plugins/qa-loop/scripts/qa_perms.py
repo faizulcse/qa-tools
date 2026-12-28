@@ -168,7 +168,7 @@ def print_rows(rows: list[dict]) -> None:
 
 
 def cmd_matrix(a) -> int:
-    spec = json.loads(Path(a.spec).read_text())
+    spec = json.loads(Path(a.spec).read_text(encoding="utf-8"))
     for kv in a.var or []:
         k, v = kv.split("=", 1)
         spec.setdefault("vars", {})[k] = v
@@ -179,13 +179,13 @@ def cmd_matrix(a) -> int:
     out = Path(a.out) if a.out else Path("qa-results") / f"perms-{a.label or 'run'}-{dt.datetime.now():%Y%m%d-%H%M%S}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps({"label": a.label, "host": host, "at": dt.datetime.now().isoformat(timespec="seconds"),
-                               "rows": rows}, indent=2, ensure_ascii=False) + "\n")
+                               "rows": rows}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"saved: {out}")
     return 1 if any(r["ok"] == "❌" for r in rows) else 0
 
 
 def cmd_compare(a) -> int:
-    A, B = json.loads(Path(a.a).read_text()), json.loads(Path(a.b).read_text())
+    A, B = json.loads(Path(a.a).read_text(encoding="utf-8")), json.loads(Path(a.b).read_text(encoding="utf-8"))
     la, lb = A.get("label") or "A", B.get("label") or "B"
     bmap = {(r["method"], r["path"]): r for r in B["rows"]}
     print(f"| Call | {la} | {lb} | |\n|---|---|---|---|")
@@ -225,4 +225,7 @@ def main() -> int:
 
 
 if __name__ == "__main__":
+    for _s in (sys.stdin, sys.stdout, sys.stderr):  # Windows defaults to a legacy code page
+        if hasattr(_s, "reconfigure"):
+            _s.reconfigure(encoding="utf-8")
     sys.exit(main())

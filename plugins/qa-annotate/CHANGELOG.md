@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1
+
+- **playwright-cli works on Windows.** It is started through Node instead of its
+  `.cmd` file, which cut multi-line JavaScript short, so `locate`
+  and `redact` failed.
+- The reminder hook also fires for commands run through the PowerShell tool.
+- **Works on Windows with any language.** Files, output and `playwright-cli`
+  results are read and written as UTF-8. Before, characters such as ✅ or é could
+  stop a script with `UnicodeEncodeError` on Windows.
+
 ## 0.2.0
 
 - **Marks failures without being asked.** A `PostToolUse` hook
