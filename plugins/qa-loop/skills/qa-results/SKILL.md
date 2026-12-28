@@ -12,7 +12,7 @@ description: >
   both the Markdown report and the Jira comment draft from the same data, so
   they never disagree.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Results → check → report + comment
@@ -61,6 +61,11 @@ Errors (must fix before rendering):
   ignore / out of scope, see `qa-decisions`). Drop it or mark it expected;
 - `<<placeholders>>` left.
 
+With **qa-annotate** installed, `check` also warns when a failure's screenshot
+has no marked copy, or one older than the screenshot. Run its `qa-mark-run`
+skill on the results file, then check again. It is a warning only. Keep the
+original path in `evidence`; the report finds the marked copy next to it.
+
 Never silence a guardrail by editing evidence paths or flags without doing
 the check it asks for.
 
@@ -75,6 +80,8 @@ python3 ${CLAUDE_PLUGIN_ROOT}/scripts/qa_results.py render docs/KEY/results-<dat
 
 - **report**: verdict, results with evidence, issues with steps and
   evidence, observations, not tested, decisions on record, test data.
+  Screenshots with an up-to-date marked copy (`<name>.marked.png`) are cited as
+  that copy, and issues also list the unmarked original.
 - **comment**: picks the shape: a retest table when there are retest items,
   else issues-only with steps (plus "What passed"), else a pass summary.
   Adds "Not tested", out-of-scope and AC-wording decisions, and the test-data

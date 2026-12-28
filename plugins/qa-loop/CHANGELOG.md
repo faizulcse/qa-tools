@@ -1,7 +1,12 @@
 # Changelog
 
-## 0.2.1
+## 0.3.0
 
+- **Marked screenshots in the report.** `qa_results.py render --as report` cites
+  the qa-annotate marked copy of a screenshot when there is an up-to-date one, and
+  issues also list the unmarked original. `check` warns when a failure's
+  screenshot is not marked, or its marked copy is older than the screenshot.
+  Without qa-annotate there are no warnings.
 - `qa-results` no longer shares trigger phrases with `qa-comment` and `qa-report`.
 - **Works on Windows with any language.** Files, output and `playwright-cli`
   results are read and written as UTF-8. Before, characters such as ✅ or é could

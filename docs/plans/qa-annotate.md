@@ -1,11 +1,17 @@
 # qa-annotate: Plan
 
-Status: **plugin built as qa-annotate 0.1.0** (not released yet). The
-integration with qa-agent (step 6 of the build order) is done after 0.1.0:
-qa-test-ui, qa-bug and qa-report use qa-annotate when it's installed,
-`build_report.py` embeds marked copies, and a qa-annotate hook reminds
-Claude to mark each failed check. The qa-loop part (`qa_results.py`) is not
-done. Differences from the plan found while building:
+Status: **done.** The plugin was built as qa-annotate 0.1.0. The integration
+(step 6 of the build order) followed:
+
+- **qa-agent 0.8.0:** qa-test-ui, qa-bug and qa-report use qa-annotate when it's
+  installed, and `build_report.py` embeds marked copies.
+- **qa-annotate 0.2.0:** a hook reminds Claude to mark each failed check. This
+  replaced the planned `qa_record.py --mark-ref` / `--mark-rect` options, which
+  were not built.
+- **qa-loop 0.3.0:** `qa_results.py` cites marked copies in the report and warns
+  about failures whose screenshot is not marked.
+
+Differences from the plan found while building:
 
 - playwright-cli blocks `file://` pages, so `draw` serves the overlay page from
   a temporary `127.0.0.1` server (stdlib `http.server`) instead.
@@ -253,12 +259,15 @@ A local fixture page with elements at known positions:
 - qa-agent and qa-loop minor versions for the integration changes.
 - Marketplace minor version bump.
 
+## Answered questions
+
+- **Should `qa-test-ui` mark failures automatically?** Yes, right after each
+  failed check, while the page is still open: that is the only moment exact
+  positions can be read. `QA_ANNOTATE_AUTO=0` turns off the reminder hook.
+- **Should Jira get only the marked copy, or both?** The marked copy only. The
+  original stays local unless someone asks for it.
+
 ## Open questions
 
-- Should `qa-test-ui` mark failures automatically at the end of a run, or
-  only when asked? (Plan: locate automatically, draw only when asked or when
-  a bug / report is written.)
 - Animated evidence (GIF of the failing flow with the mark on the last
   frame) - later, if wanted.
-- Should Jira get only the marked copy, or both? (Plan: marked only; the
-  original stays local.)

@@ -10,8 +10,10 @@ draft are both rendered from it, so they can't disagree.
         - a "regression" must be re-checked before it is reported
         - nothing contradicts a recorded decision (expected / ignore / out of scope)
         - no <<placeholders>> left
+        warns (qa-annotate installed) when a failure's screenshot has no up-to-date marked copy
     render FILE --as report|comment [--out FILE]
         report  -> full Markdown report (results, issues with steps, evidence, decisions, test data)
+                   screenshots are shown as their marked copy (<name>.marked.png) when there is one
         comment -> Jira draft: retest table if there are retest items, else issues-only
                    with steps if there are issues, else a pass summary
 
@@ -102,12 +104,47 @@ def cmd_init(a) -> int:
 
 
 # --------------------------------------------------------------------------- #
+# marked screenshots (qa-annotate)
+
+
+def annotate_installed() -> bool:
+    plugin = HERE.parent
+    return (plugin.parent / "qa-annotate" / "scripts" / "qa_mark.py").is_file() or \
+        any((plugin.parent.parent / "qa-annotate").glob("*/scripts/qa_mark.py"))  # installed: <name>/<version>/
+
+
+def is_shot(e: str) -> bool:
+    return e.lower().endswith(".png") and not e.lower().endswith(".marked.png")
+
+
+def marked_copy(e: str) -> tuple[str | None, bool]:
+    """(path of the marked copy, is it up to date) for a screenshot in the evidence."""
+    if not is_shot(e):
+        return None, False
+    m = e[:-4] + ".marked.png"
+    if not Path(m).is_file():
+        return None, False
+    # the same one-second margin as qa_mark.py check
+    return m, not Path(e).is_file() or Path(m).stat().st_mtime >= Path(e).stat().st_mtime - 1
+
+
+def shown(e: str) -> str:
+    m, fresh = marked_copy(e)
+    return m if m and fresh else e
+
+
+def evidence_cell(it: dict) -> str:
+    return ", ".join(dict.fromkeys(shown(e) for e in it.get("evidence") or [])) or "-"
+
+
+# --------------------------------------------------------------------------- #
 # check (guardrails)
 
 
 def check(r: dict, base: Path) -> tuple[list[str], list[str]]:
     errs, warns = [], []
     decs = decisions.for_ticket(r["key"])
+    annotate = annotate_installed()
     for it in r.get("items", []):
         tag = f"{it.get('id', '?')} ({it.get('type')})"
         bad = (it.get("type") == "issue") or (it.get("type") == "ac" and it.get("status") in BAD_AC) \
@@ -119,6 +156,13 @@ def check(r: dict, base: Path) -> tuple[list[str], list[str]]:
             for e in ev:
                 if not (base / e).exists() and not Path(e).exists():
                     errs.append(f"{tag}: evidence not found: {e}")
+            shots = [e for e in ev if is_shot(e) and Path(e).is_file()]
+            copies = [marked_copy(e) for e in shots]
+            already = any(e.lower().endswith(".marked.png") for e in ev)
+            if annotate and shots and not already and not any(fresh for _, fresh in copies):
+                old = any(m for m, _ in copies)
+                warns.append(f"{tag}: the marked copy is older than the screenshot – draw it again with qa-mark" if old
+                             else f"{tag}: screenshot not marked – run qa-mark-run so it shows what is wrong")
         if it.get("type") == "issue":
             if not it.get("steps"):
                 errs.append(f"{tag}: issue has no steps")
@@ -210,7 +254,10 @@ def issue_block(n: int, it: dict, with_evidence=False) -> list[str]:
     else:
         out += ["| What happens now ❌ | What should happen ✅ |", "|---|---|", f"| {it['now']} | {it['expected']} |"]
     if with_evidence and it.get("evidence"):
-        out += ["", "Evidence: " + ", ".join(f"`{e}`" for e in it["evidence"])]
+        out += ["", "Evidence: " + ", ".join(f"`{e}`" for e in dict.fromkeys(shown(e) for e in it["evidence"]))]
+        plain = [e for e in it["evidence"] if shown(e) != e]
+        if plain:
+            out.append("Unmarked original: " + ", ".join(f"`{e}`" for e in plain))
     return out + ["", "---", ""]
 
 
@@ -268,11 +315,11 @@ def render_report(r: dict) -> str:
     out += [f"- **Evidence:** see each row", f"- **Verdict:** {verdict(r)}", ""]
     if rt:
         out += ["## Previous feedback", "| Status | Issue | Retest result | Evidence |", "|---|---|---|---|"]
-        out += [f"| {ICON[i['status']]} | {i['title']} | {i.get('outcome', '')} | {', '.join(i.get('evidence') or []) or '-'} |" for i in rt]
+        out += [f"| {ICON[i['status']]} | {i['title']} | {i.get('outcome', '')} | {evidence_cell(i)} |" for i in rt]
         out.append("")
     if acs:
         out += ["## Results", "| Status | AC | Outcome | Evidence |", "|---|---|---|---|"]
-        out += [f"| {ICON[a['status']]} | {a['id']}: {a['title']} | {a.get('outcome', '')} | {', '.join(a.get('evidence') or []) or '-'} |" for a in acs]
+        out += [f"| {ICON[a['status']]} | {a['id']}: {a['title']} | {a.get('outcome', '')} | {evidence_cell(a)} |" for a in acs]
         out.append("")
     if iss:
         out += ["## Issues", "| # | Severity | Issue | AC |", "|---|---|---|---|"]
